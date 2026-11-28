@@ -212,6 +212,20 @@ top level or inside a `packageRules` entry:
 "extends": ["github>hugoh/renovate-config//presets/weekly"]
 ```
 
+### `presets/private`
+
+For private repos, which pay for each CI run and cannot require up-to-date
+branches on the Free plan. Renovate rebases only on conflict, instead of
+whenever the base branch moves, so a PR can merge without being retested against
+the newest base. Extend it after the hub:
+
+```json
+"extends": [
+  "github>hugoh/renovate-config",
+  "github>hugoh/renovate-config//presets/private"
+]
+```
+
 ### The Go cluster
 
 `go-tools/go-renovaterc.json` intentionally does **not** extend this
@@ -223,7 +237,9 @@ extends this preset directly and layers a `lua` version ceiling on top.
 
 Replaces `schedule:monthly` and `:maintainLockFilesMonthly`: updates and lock
 file maintenance run from Wednesday 5pm to Thursday 5pm in the first week of the
-month, instead of 00:00–03:59 on the 1st. The window ends where the weekly one
+month, instead of 00:00–03:59 on the 1st. Lock file maintenance also sets
+`minimumReleaseAge` to `null`: it has no release timestamp, so with a soak its
+PR would stay pending and never merge. The window ends where the weekly one
 opens, so majors and lock files land before the weekly group (which
 is then built on the new baseline) and the two loads don't compete for
 `prHourlyLimit`. Wednesday counts on days 1–7 and Thursday on days 2–8, so each

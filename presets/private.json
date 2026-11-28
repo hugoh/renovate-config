@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "For private repos: rebase only on conflict. Every rebase reruns CI on the account's metered Actions minutes, and automerge would otherwise rebase whenever the base branch moves. A PR can merge without being retested against the newest base.",
+  "rebaseWhen": "conflicted"
+}
