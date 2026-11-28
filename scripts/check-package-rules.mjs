@@ -503,6 +503,23 @@ const coreRepos = [...(core?.matchRepositories ?? [])].sort();
     `${ok ? "ok  " : "FAIL"} first-party core: matchPackageNames == matchRepositories (names: ${coreNames.join(", ")}; repos: ${coreRepos.join(", ")})`,
   );
 }
+// Lock file maintenance has no release timestamp, so any minimumReleaseAge
+// leaves its PR pending for good: never merged, and rebased all month.
+{
+  const age = base.lockFileMaintenance?.minimumReleaseAge;
+  const ok = age === null;
+  if (!ok) failed = true;
+  console.log(`${ok ? "ok  " : "FAIL"} lock file maintenance has no soak: minimumReleaseAge=${age} (want null)`);
+}
+// Private repos pay for every CI run and cannot require up-to-date branches.
+{
+  const { rebaseWhen } = JSON.parse(
+    readFileSync(join(presetsDir, "private.json"), "utf8"),
+  );
+  const ok = rebaseWhen === "conflicted";
+  if (!ok) failed = true;
+  console.log(`${ok ? "ok  " : "FAIL"} private preset: rebaseWhen=${rebaseWhen} (want conflicted)`);
+}
 if (base.osvVulnerabilityAlerts !== true) {
   failed = true;
   console.log(`FAIL osvVulnerabilityAlerts: ${base.osvVulnerabilityAlerts} (want true, from presets/base)`);
