@@ -1,7 +1,7 @@
 [tools]
 node = "26.14.0"
 "npm:renovate" = { version = "45.12.1", trust_policy_excludes = ["*"] }
-hk = { version = "2.14.0", workflow = "release.yml" }
+hk = { version = "2.15.0", workflow = "release.yml" }
 pkl = "0.33.1"
 jactionlint = { version = "2.7.0", workflow = "release.yaml" }
 pinact = "5.0.2"
