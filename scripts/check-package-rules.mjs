@@ -147,12 +147,12 @@ const cases = [
   ],
   [
     "hk-config patch",
-    update("hugoh/hk-config", "github-tags", "patch"),
+    update("hugoh/hk-config", "github-releases", "patch"),
     "hk",
   ],
   [
     "hk-config minor",
-    update("hugoh/hk-config", "github-tags", "minor"),
+    update("hugoh/hk-config", "github-releases", "minor"),
     "hk",
   ],
   [
@@ -167,7 +167,7 @@ const cases = [
   ],
   [
     "hk-config major stays ungrouped",
-    update("hugoh/hk-config", "github-tags", "major"),
+    update("hugoh/hk-config", "github-releases", "major"),
     undefined,
   ],
   // biome is tooling like the rest: its $schema URL (custom.regex) and its
@@ -320,7 +320,7 @@ const automergeCases = [
   ["copier major", update("https://github.com/hugoh/go-tools.git", "git-tags", "major", "copier", "go-tools", ".copier-answers.yml"), true],
   ["pre-commit major", update("example/hook", "github-tags", "major", "pre-commit", "example/hook", ".pre-commit-config.yaml"), true],
   ["jdx/hk major", update("jdx/hk", "github-releases", "major"), true],
-  ["hk-config major", update("hugoh/hk-config", "github-tags", "major"), true],
+  ["hk-config major", update("hugoh/hk-config", "github-releases", "major"), true],
   ["biome schema major", update("@biomejs/biome", "npm", "major", "custom.jsonata", "@biomejs/biome", "biome.json"), true],
   ["biome mise pin major", update("@biomejs/biome", "npm", "major", "mise", "biome", "mise.toml"), true],
   // :automergeMinor (presets/base) also covers pin and lock file maintenance.
@@ -358,7 +358,7 @@ for (const [group, members] of groups) {
 const base = resolveExtends(config);
 const soakCases = [
   ["first-party package: 1 day", "hugoh/some-tool", "github-tags", "1 day"],
-  ["hk-config: 7 days, like hk", "hugoh/hk-config", "github-tags", "7 days"],
+  ["hk-config: 7 days, like hk", "hugoh/hk-config", "github-releases", "7 days"],
   ["jdx/hk: 7 days", "jdx/hk", "github-releases", "7 days"],
   ["third-party package: 7 days", "biomejs/biome", "github-releases", "7 days"],
 ];
@@ -398,7 +398,7 @@ const scheduleCases = [
   ["tool major schedule: monthly (mise)", update("pinact", "github-releases", "major", "mise", "pinact"), monthlySchedule],
   ["tool major schedule: monthly (actions)", update("actions/checkout", "github-tags", "major", "github-actions"), monthlySchedule],
   ["hk major schedule: monthly", update("jdx/hk", "github-releases", "major"), monthlySchedule],
-  ["hk-config major schedule: monthly", update("hugoh/hk-config", "github-tags", "major"), monthlySchedule],
+  ["hk-config major schedule: monthly", update("hugoh/hk-config", "github-releases", "major"), monthlySchedule],
   ["first-party updates schedule: early Wednesday", update("hugoh/some-tool", "github-tags", "minor"), weeklyDebouncedSchedule],
   ["cargo major schedule: monthly fallthrough", update("tokio", "crate", "major", "cargo", "tokio", "Cargo.toml"), undefined],
   ["linter schedule: weekly", update("typos", "github-releases", "patch", "mise", "typos"), weeklySchedule],
@@ -408,8 +408,8 @@ const scheduleCases = [
   ["biome mise pin schedule: weekly", update("@biomejs/biome", "npm", "patch", "mise", "biome", "mise.toml"), weeklySchedule],
   ["biome mise pin minor schedule: weekly", update("@biomejs/biome", "npm", "minor", "mise", "biome", "mise.toml"), weeklySchedule],
   ["jdx/hk schedule: weekly", update("jdx/hk", "github-releases", "minor"), weeklySchedule],
-  ["hk-config patch schedule: weekly", update("hugoh/hk-config", "github-tags", "patch"), weeklySchedule],
-  ["hk-config minor schedule: weekly", update("hugoh/hk-config", "github-tags", "minor"), weeklySchedule],
+  ["hk-config patch schedule: weekly", update("hugoh/hk-config", "github-releases", "patch"), weeklySchedule],
+  ["hk-config minor schedule: weekly", update("hugoh/hk-config", "github-releases", "minor"), weeklySchedule],
   ["biome schema schedule: weekly", update("@biomejs/biome", "npm", "minor", "custom.jsonata", "@biomejs/biome", "biome.json"), weeklySchedule],
   // Biome is tooling like the rest. The group only pairs the pin and the
   // $schema, so they share one window.
@@ -436,7 +436,7 @@ for (const repository of ["example/consumer", "hugoh/config", "hugoh/go-tools"])
       const [hk, hkConfig] = await Promise.all(
         [
           ["jdx/hk", "github-releases"],
-          ["hugoh/hk-config", "github-tags"],
+          ["hugoh/hk-config", "github-releases"],
         ].map(([name, datasource]) =>
           applyPackageRules({
             ...update(name, datasource, updateType, "custom.regex", name, packageFile),
