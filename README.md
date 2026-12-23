@@ -67,7 +67,7 @@ flowchart TD
 
 | Window | What |
 |---|---|
-| Any time | Vulnerability fixes (6-hour soak), `first-party core` in the repos that own it (12 hours), Go patch toolchain bumps in binary repos (1 day) |
+| Any time | Vulnerability fixes (6-hour soak), Go patch toolchain bumps in binary repos (1 day) |
 | Wednesday before 5am | `renovate CLI`, `first-party updates` |
 | Weekly (Thu 5pm–Sat 5am) | `dependency updates`, `hk`; in the Go hub, everything but majors, including the go-tools template update |
 | First Wednesday 5pm–Thursday 5pm of the month | Majors (tooling ones automerge once CI is green: GitHub Actions, mise, Copier, pre-commit, the hk pins), lock file maintenance; go-tools' `dev tools` / `template dev tools` |
@@ -130,10 +130,10 @@ rules explain most of the rule-order constraints below:
    their own group (`first-party updates`, Wednesday before 5am: a release of
    `gh-workflows` every couple of days matures during the week after a 1-day soak,
    and a wide window opened one PR per release per repo) so a consumer can give
-   them a different schedule; the core packages (reusable workflows, composite
-   actions, shared tooling) propagate within a day and automerge (`first-party
-   core`). The exception is the `hugoh/hk-config` pin (`hk`, with `jdx/hk`, see
-   "The hk pins").
+   them a different schedule. That holds for the repos that own the reusable
+   workflows too: to spread a release of one sooner, tick its update in the
+   dependency dashboard. The exception is the `hugoh/hk-config` pin (`hk`,
+   with `jdx/hk`, see "The hk pins").
 5. **`hk`** and **`renovate CLI`**: below the generic groups so they win over
    them: `jdx/hk` and `hugoh/hk-config` in one PR, and the renovate CLI on
    `presets/weekly-debounced` (see below).
@@ -162,8 +162,8 @@ hk pins and the biome `$schema`. CI is the judge for those, so they automerge
 at **every** update type, majors included. Everything else (Go modules,
 crates, npm and PyPI dependencies, CDN links) keeps what `:automergeMinor`
 (`presets/base`) already merges: minors, patches, pins and lock file
-maintenance; its **majors** wait for me. Digests (`:automergeDigest`),
-`first-party core` and everything else that sets `automerge` itself are
+maintenance; its **majors** wait for me. Digests (`:automergeDigest`)
+and everything else that sets `automerge` itself are
 unchanged.
 
 Tooling majors take the monthly window (Wednesday before the weekly window),
