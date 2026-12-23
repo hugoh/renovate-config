@@ -258,6 +258,21 @@ const cases = [
     },
     "first-party updates",
   ],
+  ...["hugoh/cog-bump", "hugoh/renovate-config"].map((repository) => [
+    `first-party core package in ${repository}, where it releases nothing`,
+    {
+      ...update(
+        "hugoh/gh-workflows",
+        "github-tags",
+        "minor",
+        "github-actions",
+        "hugoh/gh-workflows",
+        ".github/workflows/hk.yml",
+      ),
+      repository,
+    },
+    "first-party updates",
+  ]),
   // Controls: the generic groups must still apply to everything else.
   [
     "other custom.regex minor",
@@ -485,10 +500,9 @@ for (const [name, actual, expected] of [
   if (!ok) failed = true;
   console.log(`${ok ? "ok  " : "FAIL"} ${name} schedule: ${JSON.stringify(actual)}`);
 }
-// The first-party core rule only applies where a repo owns the package it
-// consumes, so matchPackageNames and matchRepositories must list the same
-// repos; otherwise a package is either never fast-laned or fast-laned from a
-// repo that doesn't own it.
+// The first-party core rule only applies in repos that own a core package, so
+// every one of matchRepositories must be in matchPackageNames too. The reverse
+// doesn't hold: a bump inside cog-bump releases nothing, so it isn't fast-laned.
 const core = config.packageRules.find(
   (rule) => rule.groupName === "first-party core",
 );
@@ -496,11 +510,11 @@ const coreNames = [...(core?.matchPackageNames ?? [])].sort();
 const coreRepos = [...(core?.matchRepositories ?? [])].sort();
 {
   const ok =
-    coreNames.length > 0 &&
-    JSON.stringify(coreNames) === JSON.stringify(coreRepos);
+    coreRepos.length > 0 &&
+    coreRepos.every((repo) => coreNames.includes(repo));
   if (!ok) failed = true;
   console.log(
-    `${ok ? "ok  " : "FAIL"} first-party core: matchPackageNames == matchRepositories (names: ${coreNames.join(", ")}; repos: ${coreRepos.join(", ")})`,
+    `${ok ? "ok  " : "FAIL"} first-party core: matchRepositories within matchPackageNames (names: ${coreNames.join(", ")}; repos: ${coreRepos.join(", ")})`,
   );
 }
 // Lock file maintenance has no release timestamp, so any minimumReleaseAge

@@ -42,21 +42,18 @@
       "extends": ["local>hugoh/renovate-config//presets/weekly"]
     },
     {
-      "description": "First-party reusable workflows and composite actions: a bump only reaches consumers once a new tag is cut, so propagate within a day and automerge. Only in the repos that own them. Own groupName so the generic dependency updates group doesn't impose its weekly schedule instead of \"at any time\".",
+      "description": "First-party reusable workflows and composite actions: a bump only reaches consumers once a new tag is cut, so propagate within a day and automerge. Only in the repos where the bump cuts a release: cog-bump (its bumps are `chore`) and renovate-config (never released) would only merge a PR per release for nothing, so they get the weekly first-party updates. Own groupName so the generic dependency updates group doesn't impose its weekly schedule instead of \"at any time\".",
       "groupName": "first-party core",
       "matchManagers": ["github-actions"],
       "matchPackageNames": [
         "hugoh/cog-bump",
         "hugoh/gh-workflows",
         "hugoh/go-tools",
-        "hugoh/renovate-config",
         "hugoh/spoon-tools"
       ],
       "matchRepositories": [
-        "hugoh/cog-bump",
         "hugoh/gh-workflows",
         "hugoh/go-tools",
-        "hugoh/renovate-config",
         "hugoh/spoon-tools"
       ],
       "schedule": ["* * * * *"],
