@@ -20,7 +20,7 @@
       "addLabels": ["major"]
     },
     {
-      "description": "My own packages (actions, reusable workflows, spoons, ...) skip the 7-day third-party soak, which guards against supply-chain risk: 1 day catches a bad release. Hubs' own rules come after this one, so a more specific soak there (first-party core's 12 hours, hk-config's 7 days) still wins.",
+      "description": "My own packages (actions, reusable workflows, spoons, ...) skip the 7-day third-party soak, which guards against supply-chain risk: 1 day catches a bad release. Hubs' own rules come after this one, so a more specific soak there (hk-config's 7 days) still wins.",
       "matchPackageNames": ["hugoh/**"],
       "extends": ["local>hugoh/renovate-config//presets/first-party-soak"]
     }

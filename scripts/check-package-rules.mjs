@@ -211,8 +211,8 @@ const cases = [
     update("renovate", "npm", "patch", "mise", "npm:renovate"),
     "renovate CLI",
   ],
-  // First-party packages get their own group, except the core ones (own
-  // group, automerge) and majors (ungrouped, like third-party ones).
+  // First-party packages get their own group, except majors (ungrouped,
+  // like third-party ones).
   [
     "first-party minor",
     update("hugoh/TeamsControl.spoon", "github-releases", "minor"),
@@ -228,38 +228,8 @@ const cases = [
     update("hugoh/TeamsControl.spoon", "github-releases", "major"),
     undefined,
   ],
-  [
-    "first-party core in an owning repo",
-    {
-      ...update(
-        "hugoh/gh-workflows",
-        "github-tags",
-        "minor",
-        "github-actions",
-        "hugoh/gh-workflows",
-        ".github/workflows/hk.yml",
-      ),
-      repository: "hugoh/go-tools",
-    },
-    "first-party core",
-  ],
-  [
-    "first-party core package in a consumer repo",
-    {
-      ...update(
-        "hugoh/gh-workflows",
-        "github-tags",
-        "minor",
-        "github-actions",
-        "hugoh/gh-workflows",
-        ".github/workflows/hk.yml",
-      ),
-      repository: "hugoh/config",
-    },
-    "first-party updates",
-  ],
-  ...["hugoh/cog-bump", "hugoh/renovate-config"].map((repository) => [
-    `first-party core package in ${repository}, where it releases nothing`,
+  ...["hugoh/config", "hugoh/spoon-tools"].map((repository) => [
+    `reusable workflow in ${repository}`,
     {
       ...update(
         "hugoh/gh-workflows",
@@ -499,23 +469,6 @@ for (const [name, actual, expected] of [
   const ok = JSON.stringify(actual) === JSON.stringify(expected);
   if (!ok) failed = true;
   console.log(`${ok ? "ok  " : "FAIL"} ${name} schedule: ${JSON.stringify(actual)}`);
-}
-// The first-party core rule only applies in repos that own a core package, so
-// every one of matchRepositories must be in matchPackageNames too. The reverse
-// doesn't hold: a bump inside cog-bump releases nothing, so it isn't fast-laned.
-const core = config.packageRules.find(
-  (rule) => rule.groupName === "first-party core",
-);
-const coreNames = [...(core?.matchPackageNames ?? [])].sort();
-const coreRepos = [...(core?.matchRepositories ?? [])].sort();
-{
-  const ok =
-    coreRepos.length > 0 &&
-    coreRepos.every((repo) => coreNames.includes(repo));
-  if (!ok) failed = true;
-  console.log(
-    `${ok ? "ok  " : "FAIL"} first-party core: matchRepositories within matchPackageNames (names: ${coreNames.join(", ")}; repos: ${coreRepos.join(", ")})`,
-  );
 }
 // Lock file maintenance has no release timestamp, so any minimumReleaseAge
 // leaves its PR pending for good: never merged, and rebased all month.
