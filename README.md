@@ -72,7 +72,7 @@ flowchart TD
 | Weekly (Thu 5pm–Sat 5am) | `dependency updates`, `hk`; in the Go hub, everything but majors, including the go-tools template update |
 | First and third Friday before 5am | Private repos (`presets/private`): everything but majors, in one PR, instead of the two windows above |
 | First Wednesday 5pm–Thursday 5pm of the month | Majors (tooling ones automerge once CI is green: GitHub Actions, mise, Copier, pre-commit, the hk pins), lock file maintenance; go-tools' `dev tools` / `template dev tools` |
-| Repo-specific | go-tools keeps `golangci-lint` weekly |
+| Repo-specific | chezmoi takes my spoons at any time, with no soak; go-tools keeps `golangci-lint` weekly |
 
 Soaks: 7 days for third parties (`presets/base`), 1 day for `hugoh/**`
 (`presets/first-party-soak`), and 7 days for hk-config so it can't mature before
