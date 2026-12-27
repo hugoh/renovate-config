@@ -1,5 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "For private repos: rebase only on conflict. Every rebase reruns CI on the account's metered Actions minutes, and automerge would otherwise rebase whenever the base branch moves. A PR can merge without being retested against the newest base.",
-  "rebaseWhen": "conflicted"
+  "description": "For private repos: spend fewer of the account's metered Actions minutes. Rebase only on conflict: every rebase reruns CI, and automerge would otherwise rebase whenever the base branch moves. A PR can merge without being retested against the newest base.",
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "Everything but majors in one PR, before 5am on the first and third Friday of the month: each PR runs CI, and its merge runs it again. Replaces the hub's groups and schedules, so extend this preset after the hub. A consumer rule that sets its own schedule on some of these updates needs its own groupName, or the group gets mixed schedules. Majors, lock file maintenance and vulnerability fixes keep their schedules.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "dependency updates",
+      "schedule": ["* 0-4 1-7,15-21 * 5"]
+    }
+  ]
 }
