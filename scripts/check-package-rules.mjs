@@ -480,12 +480,45 @@ for (const [name, actual, expected] of [
 }
 // Private repos pay for every CI run and cannot require up-to-date branches.
 {
-  const { rebaseWhen } = JSON.parse(
+  const { rebaseWhen, packageRules: privateRules = [] } = JSON.parse(
     readFileSync(join(presetsDir, "private.json"), "utf8"),
   );
   const ok = rebaseWhen === "conflicted";
   if (!ok) failed = true;
   console.log(`${ok ? "ok  " : "FAIL"} private preset: rebaseWhen=${rebaseWhen} (want conflicted)`);
+
+  // One PR in two short windows a month, for every group of the hub. Majors
+  // keep the hub's grouping and schedule, and the soaks and automerge stay.
+  const twiceMonthly = ["* 0-4 1-7,15-21 * 5"];
+  const batched = { groupName: "dependency updates", schedule: twiceMonthly };
+  const privateCases = [
+    ...["minor", "patch", "pin", "digest"].map((type) => [`third-party ${type}`, gha(type), batched]),
+    ["npm dependency minor", npmDep("minor"), batched],
+    ["jdx/hk minor", update("jdx/hk", "github-releases", "minor"), batched],
+    ["hk-config minor", update("hugoh/hk-config", "github-releases", "minor"), batched],
+    ["first-party minor", update("hugoh/some-tool", "github-tags", "minor"), batched],
+    ["npm:renovate patch", update("renovate", "npm", "patch", "mise", "npm:renovate"), batched],
+    ["tool major", gha("major"), { groupName: undefined, schedule: monthlySchedule }],
+    ["npm dependency major", npmDep("major"), { groupName: undefined, schedule: undefined }],
+    ["lock file maintenance", update("he", "npm", "lockFileMaintenance", "npm", "he", "package-lock.json"), { groupName: undefined, schedule: undefined }],
+  ];
+  for (const [name, input, expected] of privateCases) {
+    const soaked = { ...input, minimumReleaseAge: base.minimumReleaseAge };
+    const hub = await applyPackageRules(soaked);
+    const out = await applyPackageRules({
+      ...soaked,
+      packageRules: [...packageRules, ...privateRules.map(resolveExtends)],
+    });
+    const ok =
+      out.groupName === expected.groupName &&
+      JSON.stringify(out.schedule) === JSON.stringify(expected.schedule) &&
+      out.minimumReleaseAge === hub.minimumReleaseAge &&
+      out.automerge === hub.automerge;
+    if (!ok) failed = true;
+    console.log(
+      `${ok ? "ok  " : "FAIL"} private preset, ${name}: ${out.groupName} ${JSON.stringify(out.schedule)} soak=${out.minimumReleaseAge} automerge=${out.automerge}`,
+    );
+  }
 }
 if (base.osvVulnerabilityAlerts !== true) {
   failed = true;

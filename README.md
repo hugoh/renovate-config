@@ -70,8 +70,9 @@ flowchart TD
 | Any time | Vulnerability fixes (6-hour soak), Go patch toolchain bumps in binary repos (1 day) |
 | Wednesday before 5am | `renovate CLI`, `first-party updates` |
 | Weekly (Thu 5pm–Sat 5am) | `dependency updates`, `hk`; in the Go hub, everything but majors, including the go-tools template update |
+| First and third Friday before 5am | Private repos (`presets/private`): everything but majors, in one PR, instead of the two windows above |
 | First Wednesday 5pm–Thursday 5pm of the month | Majors (tooling ones automerge once CI is green: GitHub Actions, mise, Copier, pre-commit, the hk pins), lock file maintenance; go-tools' `dev tools` / `template dev tools` |
-| Repo-specific | chezmoi runs `hugoh/**` (except hk-config) daily and lock files weekly; go-tools keeps `golangci-lint` weekly |
+| Repo-specific | go-tools keeps `golangci-lint` weekly |
 
 Soaks: 7 days for third parties (`presets/base`), 1 day for `hugoh/**`
 (`presets/first-party-soak`), and 7 days for hk-config so it can't mature before
@@ -217,7 +218,19 @@ top level or inside a `packageRules` entry:
 For private repos, which pay for each CI run and cannot require up-to-date
 branches on the Free plan. Renovate rebases only on conflict, instead of
 whenever the base branch moves, so a PR can merge without being retested against
-the newest base. Extend it after the hub:
+the newest base.
+
+Minor, patch, pin and digest updates of everything, `hk`, `renovate CLI` and
+`hugoh/**` included, share one `dependency updates` PR, before 5am on the first
+and third Friday of the month. The cost: one red update holds back all the
+others until it is fixed. Majors, lock file maintenance, vulnerability fixes and
+the soaks stay as the hub sets them.
+
+A repo rule can still set its own `groupName`, and keeps this schedule. One that
+sets a schedule needs its own `groupName` too, or the group gets mixed
+schedules.
+
+Extend it after the hub, whose groups it replaces:
 
 ```json
 "extends": [
