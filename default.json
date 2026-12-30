@@ -13,8 +13,9 @@
   ],
   "packageRules": [
     {
-      "description": "config:best-practices pulls in security:minimumReleaseAgeNpm, whose rule lowers npm to 3 days and would override the top-level 7 days.",
+      "description": "config:best-practices pulls in security:minimumReleaseAgeNpm, whose rule lowers npm to 3 days and would override the top-level 7 days. My own npm packages (@hugoha/**) are left out, or this would also override their 1-day soak from presets/base.",
       "matchDatasources": ["npm"],
+      "matchPackageNames": ["!@hugoha/**"],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "7 days"
     },
@@ -26,7 +27,7 @@
     },
     {
       "description": "Own group for minor/patch/pin/digest updates of my packages. A group is one branch with one schedule, so a consumer's hugoh/** schedule override (e.g. daily) needs a group of its own, not the generic one, which would end up with mixed schedules. Short debounced window: the 1-day soak lets every new release of my packages (gh-workflows ships several a week) mature during the week, and a wide window opened one PR per release per repo. Majors stay ungrouped. Must stay below the generic dependency updates rule (its groupName would replace it) and above the hk rules below, whose groupName must win.",
-      "matchPackageNames": ["hugoh/**"],
+      "matchPackageNames": ["hugoh/**", "@hugoha/**"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "first-party updates",
       "extends": ["local>hugoh/renovate-config//presets/weekly-debounced"]

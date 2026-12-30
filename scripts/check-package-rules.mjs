@@ -228,6 +228,11 @@ const cases = [
     update("hugoh/TeamsControl.spoon", "github-releases", "major"),
     undefined,
   ],
+  ...["minor", "patch"].map((updateType) => [
+    `first-party npm package ${updateType}`,
+    update("@hugoha/hs2-tools", "npm", updateType, "npm", "@hugoha/hs2-tools", "package.json"),
+    "first-party updates",
+  ]),
   ...["hugoh/config", "hugoh/spoon-tools"].map((repository) => [
     `reusable workflow in ${repository}`,
     {
@@ -343,6 +348,9 @@ for (const [group, members] of groups) {
 const base = resolveExtends(config);
 const soakCases = [
   ["first-party package: 1 day", "hugoh/some-tool", "github-tags", "1 day"],
+  // The npm rule in default.json must leave these out, or it restores 7 days.
+  ["first-party npm package: 1 day", "@hugoha/hs2-tools", "npm", "1 day"],
+  ["third-party npm package: 7 days", "he", "npm", "7 days"],
   ["hk-config: 7 days, like hk", "hugoh/hk-config", "github-releases", "7 days"],
   ["jdx/hk: 7 days", "jdx/hk", "github-releases", "7 days"],
   ["third-party package: 7 days", "biomejs/biome", "github-releases", "7 days"],
@@ -385,6 +393,7 @@ const scheduleCases = [
   ["hk major schedule: monthly", update("jdx/hk", "github-releases", "major"), monthlySchedule],
   ["hk-config major schedule: monthly", update("hugoh/hk-config", "github-releases", "major"), monthlySchedule],
   ["first-party updates schedule: early Wednesday", update("hugoh/some-tool", "github-tags", "minor"), weeklyDebouncedSchedule],
+  ["first-party npm package schedule: early Wednesday", update("@hugoha/hs2-tools", "npm", "minor", "npm", "@hugoha/hs2-tools", "package.json"), weeklyDebouncedSchedule],
   ["cargo major schedule: monthly fallthrough", update("tokio", "crate", "major", "cargo", "tokio", "Cargo.toml"), undefined],
   ["linter schedule: weekly", update("typos", "github-releases", "patch", "mise", "typos"), weeklySchedule],
   ["npm:renovate schedule: early Wednesday", update("renovate", "npm", "patch", "mise", "npm:renovate"), weeklyDebouncedSchedule],

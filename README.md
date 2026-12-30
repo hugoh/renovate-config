@@ -75,7 +75,7 @@ flowchart TD
 | Repo-specific | chezmoi takes my spoons at any time, with no soak; go-tools keeps `golangci-lint` weekly |
 
 Soaks: 7 days for third parties (`presets/base`), 1 day for `hugoh/**`
-(`presets/first-party-soak`), and 7 days for hk-config so it can't mature before
+and `@hugoha/**` on npm (`presets/first-party-soak`), and 7 days for hk-config so it can't mature before
 the hk it needs.
 
 ### How Renovate resolves a group
@@ -118,7 +118,7 @@ rules explain most of the rule-order constraints below:
    automerge and `hugoh/hk-config//presets/hk-pins` (how to *read* the hk pins,
    see below).
 2. **Soak and schedule**: a 7-day `minimumReleaseAge` for third parties and 1
-   day for `hugoh/**` (both from `presets/base`), and the monthly window
+   day for `hugoh/**` and `@hugoha/**` (both from `presets/base`), and the monthly window
    (`presets/monthly`) for everything not overridden below (major
    updates).
 3. **Groups**: every minor, patch, pin and digest update in one PR
@@ -127,7 +127,8 @@ rules explain most of the rule-order constraints below:
    schedules; with one window the split had no reason left. The cost: a red
    update turns the whole weekly PR red, patches and digests included, until
    it is fixed.
-4. **First-party**: minor, patch, pin and digest updates of `hugoh/**` get
+4. **First-party**: minor, patch, pin and digest updates of `hugoh/**`
+   and `@hugoha/**` (npm) get
    their own group (`first-party updates`, Wednesday before 5am: a release of
    `gh-workflows` every couple of days matures during the week after a 1-day soak,
    and a wide window opened one PR per release per repo) so a consumer can give
@@ -290,7 +291,7 @@ the generic groups (see "Rule order matters").
 
 Policy every hub shares, so it is defined once: the timezone the schedule
 presets are evaluated in (`America/Chicago`), the 7-day third-party
-`minimumReleaseAge` and the 1-day one for `hugoh/**`
+`minimumReleaseAge` and the 1-day one for `hugoh/**` and `@hugoha/**`
 (`presets/first-party-soak`), `presets/monthly`,
 `presets/vulnerability-alerts` plus OSV alerts, `presets/automerge`,
 Renovate's `:automergeLinters`, `:automergeMinor` (keep it: it is what merges
@@ -303,13 +304,14 @@ groups on top.
 ### `presets/first-party-soak`
 
 A 1-day `minimumReleaseAge` for my own packages (actions, reusable workflows,
-spoons, go-tools). `presets/base` already applies it to `hugoh/**`. A preset
+spoons, go-tools). `presets/base` already applies it to `hugoh/**`
+and `@hugoha/**`. A preset
 cannot carry `match*` options, so it is extended from a `packageRule` that
 matches the first-party packages:
 
 ```json
 {
-  "matchPackageNames": ["hugoh/**"],
+  "matchPackageNames": ["hugoh/**", "@hugoha/**"],
   "extends": ["github>hugoh/renovate-config//presets/first-party-soak"]
 }
 ```
@@ -329,6 +331,10 @@ The `hk` group is one of these (it needs its own `groupName`, which has to sit
 below the generic groups). Linters themselves have no rule: a pinned linter is
 tooling like the rest and joins the generic weekly groups, so there is no tool
 list to keep in sync with hk-config.
+
+The npm soak rule in `default.json` (it undoes `config:best-practices`' 3 days)
+leaves out `@hugoha/**` for the same reason: it comes after `presets/base` and
+would replace the 1-day soak set there.
 
 `npm:renovate` has the same problem: a rule pulled in through `extends` (such
 as `npm-renovate-debounce`'s) would come before the generic groups, which would
